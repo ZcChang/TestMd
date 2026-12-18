@@ -68,7 +68,7 @@
 - 架构：`node scripts/check-arch.js` 退出 1。现有 `entry/src/main/ets/pages/Index.ets` 第 2 行 `@Component`、第 4 行 `@State` 命中 R3；未修改业务页面。
 - 构建 / Hypium 测试：未执行（本任务新增 Node 检查脚本，无需构建或新增业务用例）。
 
-## 2026-12-18 12:17:31 修复页面 V1 装饰器
+## 2026-12-18 12:22:27 修复页面 V1 装饰器
 
 修改文件
 - `entry/src/main/ets/pages/Index.ets` 修改，将 `@Component` / `@State` 迁移为 `@ComponentV2` / `@Local`，保留点击状态行为。
@@ -82,4 +82,4 @@
 验证方式
 - 架构：`node scripts/check-arch.js`，退出 0；扫描 1 个模块。
 - 测试：未执行（无对应页面状态用例；本次仅替换等价状态装饰器）。
-- 构建：未执行（当前环境未发现 `hvigorw`）。
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功（Hvigor 6.26.8；33/33 tasks）；因未配置 signingConfigs，HAP 未签名。
