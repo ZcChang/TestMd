@@ -1,6 +1,6 @@
 import { Context } from '@kit.AbilityKit';
-import { http } from '@kit.NetworkKit';
 import { relationalStore } from '@kit.ArkData';
+import axios, { AxiosResponse } from '@ohos/axios';
 
 const API_BASE_URL: string = 'http://47.94.167.46:8080/api/auth';
 
@@ -123,36 +123,30 @@ export class HttpAuthRepository implements AuthRepositoryPort {
   }
 
   private async post(path: string, body: RegisterRequest | LoginRequest): Promise<ApiResponse> {
-    const request: http.HttpRequest = http.createHttp();
-    try {
-      const response: http.HttpResponse = await request.request(`${API_BASE_URL}${path}`, {
-        method: http.RequestMethod.POST,
-        header: { 'Content-Type': 'application/json' },
-        extraData: JSON.stringify(body),
-        expectDataType: http.HttpDataType.STRING,
-        connectTimeout: 15000,
-        readTimeout: 15000
-      });
-      if (typeof response.result !== 'string') {
-        throw new Error('服务器返回了无法识别的数据。');
-      }
-      const serverResponse: ServerAuthResponse = JSON.parse(response.result) as ServerAuthResponse;
-      if (response.responseCode < 200 || response.responseCode >= 300) {
-        return {
-          success: false,
-          message: serverResponse.message || `请求失败（${response.responseCode}）。`,
-          responseJson: response.result
-        };
-      }
+    const response: AxiosResponse<string> = await axios.post<
+      string,
+      AxiosResponse<string>,
+      RegisterRequest | LoginRequest
+    >(`${API_BASE_URL}${path}`, body, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 15000,
+      responseType: 'string',
+      validateStatus: (status: number): boolean => status >= 200
+    });
+    const serverResponse: ServerAuthResponse = JSON.parse(response.data) as ServerAuthResponse;
+    if (response.status < 200 || response.status >= 300) {
       return {
-        success: serverResponse.success,
-        message: serverResponse.message,
-        token: serverResponse.token,
-        responseJson: response.result
+        success: false,
+        message: serverResponse.message || `请求失败（${response.status}）。`,
+        responseJson: response.data
       };
-    } finally {
-      request.destroy();
     }
+    return {
+      success: serverResponse.success,
+      message: serverResponse.message,
+      token: serverResponse.token,
+      responseJson: response.data
+    };
   }
 
   private async saveSession(username: string, email: string, token: string, responseJson: string): Promise<void> {

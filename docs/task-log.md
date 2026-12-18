@@ -1,5 +1,22 @@
 # 任务日志
 
+## 2026-12-18 16:52:33 将认证网络请求切换为 Axios
+
+修改文件
+- `entry/src/main/ets/model/AuthRepository.ets` 修改，注册与登录 POST 请求改用已声明的 `@ohos/axios`。
+- `docs/INDEX.md` 修改，更新认证仓库网络实现及最近变更时间。
+- `docs/task-log.md` 修改，追加本次请求库切换记录。
+
+变动内容
+- 改了什么：移除 ArkTS `@kit.NetworkKit` 直连请求，使用 Axios POST；保留 JSON 请求体、15 秒超时、字符串响应解析及非 2xx 响应消息处理。按编译器反馈补齐 Axios 泛型，并将响应类型修正为该版本支持的 `string`。
+- 为什么改：按用户要求统一使用项目新增的 Axios 三方库。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（19 executed，14 up-to-date）；修正后未再出现 Axios 类型错误，保留 ArkData 可能抛异常的既有警告。
+- 测试：未执行；本次仅调整网络库调用签名，构建完成且无相关 ViewModel 行为变更。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；`git diff --check` 无输出。
+- 页面：未运行设备验证；待在设备上确认注册 / 登录响应及错误提示。
+
 ## 2026-12-18 11:56:37 校准 AGENTS 项目信息
 
 修改文件
