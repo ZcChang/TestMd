@@ -1,4 +1,4 @@
-# AGENTS.md — <待确认> HarmonyOS 工程规范
+# AGENTS.md — TestMd（配置显示名）HarmonyOS 工程规范
 
 > AI 编码工具（Codex / DevEco 内助手等）启动时读取的项目约束。每条都应可执行、可检查。
 > 带 `<...>` 的是必填占位，禁止照抄示例值。
@@ -11,9 +11,9 @@
 
 | 属性 | 值 |
 |---|---|
-| 产品名 | `<待确认>`（资源 `app_name` 当前未定义） |
-| 平台 | HarmonyOS NEXT，Stage 模型，ArkTS + ArkUI |
-| 包名 bundleName | `<待确认>`（当前配置 `com.example.myapplication`，模板值，待正式确认） |
+| 产品名 | `TestMd`（`AppScope/resources/base/element/string.json` 的 `app_name` 配置值；正式产品名待确认） |
+| 平台 | HarmonyOS，Stage 模型，ArkTS + ArkUI（`build-profile.json5`） |
+| 包名 bundleName | `com.chang.testmd`（`AppScope/app.json5` 配置值；正式包名 / AGC 应用待确认） |
 | 架构 | MVVM；模块策略见 §3 |
 | 状态管理 | 统一 V2（`@ComponentV2` / `@ObservedV2` / `@Trace` / `@Local` / `@Param` / `@Event`） |
 | 路由 | Navigation + NavPathStack |
@@ -24,13 +24,14 @@
 | 任务日志 | `docs/task-log.md` |
 | 任务拆解 | `docs/tasks/<任务标识>.md`（复杂任务才建） |
 | 架构门禁 | `node scripts/check-arch.js` |
-| 最近校准 | `2026-12-18 11:49:45`（UTC+8；正式名称、包名等仍待确认） |
-| 信息来源 | 工程配置只读扫描；正式产品名、bundleName、AGC 与后端文档待用户确认 |
+| 最近校准 | `2026-12-18 11:56:37`（UTC+8；正式产品名、包名、AGC 等仍待确认） |
+| 信息来源 | 工程配置只读扫描；产品与包名为配置值，正式信息、AGC 与后端文档待用户确认 |
 
 版本基线（配置扫描 / 本机命令）：
 
-- DevEco Studio：`<待确认>`；compileSdk：`<待确认>`（配置未提供）；targetSdk：`26.0.0`；compatibleSdk：`6.1.1(24)`（`build-profile.json5`）
-- hvigor：`hvigorw --version` = `<待确认>`（命令不可用）；ohpm：`ohpm -v` = `<待确认>`（命令不可用）；Node：`node -v` = `v24.21.0`
+- DevEco Studio：待本机确认；compileSdk：配置未提供；targetSdk：`26.0.0`；compatibleSdk：`6.1.1(24)`；runtimeOS：`HarmonyOS`（`build-profile.json5`）
+- hvigor：`hvigorw` 不在当前 PATH；ohpm：`ohpm` 不在当前 PATH；Node：`v24.21.0`；hdc：不在当前 PATH（本机命令检查，2026-12-18）
+- 应用版本：`versionCode=1000000`、`versionName=1.0.0`；当前产品为 `default`，仅 `entry` 模块；签名配置列表为空（`build-profile.json5`）
 
 后端约定：接口路径、鉴权字段、错误码以正式接口文档为准；若沿用既有后端，也必须以接口文档或 `commons/api` 定义为唯一来源，禁止从旧端代码或聊天描述猜测。
 
@@ -81,7 +82,7 @@ local.properties
 
 ## 3. 目录与模块策略
 
-当前工程为单 HAR（仅 `entry`），尚未建立 `view/`、`viewmodel/`、`model/` 等分层目录；实际入口代码位于 `entry/src/main/ets/pages/`、`entryability/`、`entrybackupability/`。按需遵循以下目标结构，不预建空目录：
+当前工程为单 HAR（仅 `entry`），尚未建立 `view/`、`viewmodel/`、`model/` 等分层目录；实际入口代码位于 `entry/src/main/ets/pages/`、`entryability/`、`entrybackupability/`。当前注册页面为 `pages/Index`；`commons/`、`scripts/`、`docs/` 尚不存在。按需遵循以下目标结构，不预建空目录：
 
 ```
 entry/src/main/ets/
