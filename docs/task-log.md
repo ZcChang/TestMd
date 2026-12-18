@@ -18,3 +18,68 @@
 - 测试：未执行（校准流程规定不跑测试）。
 - 页面：只读确认 `pages/Index` 已在 `main_pages.json` 注册；未启动应用。
 - 工具版本：`node -v` 为 `v24.21.0`；当前 PATH 未发现 `hvigorw`、`ohpm`、`hdc`。请在 DevEco 环境运行 `hvigorw --version`、`ohpm -v`、`hdc list targets` 并确认 DevEco Studio / compileSdk。
+
+## 2026-12-18 12:04:29 添加网络及相册读取权限
+
+修改文件
+- `entry/src/main/module.json5` 修改，声明 `ohos.permission.INTERNET` 和 `ohos.permission.READ_IMAGEVIDEO`，并限定相册权限使用于 `EntryAbility` 前台。
+- `entry/src/main/resources/base/element/string.json` 修改，新增相册读取权限用途说明资源。
+- `docs/task-log.md` 修改，追加本次权限配置记录。
+
+变动内容
+- 改了什么：在 entry 模块声明网络权限和用户授权的相册媒体读取权限。
+- 为什么改：按需求允许应用网络访问并读取相册图片 / 视频。
+- 注意：`READ_IMAGEVIDEO` 是受限的用户授权权限，官方推荐普通用户选图场景使用 PhotoViewPicker；当前只添加权限声明，未实现运行时授权流程。
+
+验证方式
+- 构建：未执行（当前环境未发现 `hvigorw`；本次为权限与资源配置变更）。
+- 测试：未执行（无需用例：仅权限声明与文案资源改动）。
+- 架构：未执行（`scripts/check-arch.js` 当前缺失；本次不扩展架构脚本范围）。
+- 页面：未运行应用；需在设备确认 `READ_IMAGEVIDEO` 权限申请 / 用户授权流程。
+
+## 2026-12-18 12:08:13 更正：移除相册读取权限
+
+修改文件
+- `entry/src/main/module.json5` 修改，移除 `ohos.permission.READ_IMAGEVIDEO` 声明，保留网络权限。
+- `entry/src/main/resources/base/element/string.json` 修改，删除对应权限用途文案。
+- `docs/task-log.md` 修改，追加权限调整记录。
+
+变动内容
+- 改了什么：按用户确认移除受限相册权限；相册选图应通过系统 Picker 获取用户主动选择的图片。
+- 为什么改：普通选图场景无需申请广泛相册读取权限。
+
+验证方式
+- 构建：未执行（当前环境未发现 `hvigorw`；仅权限声明与文案资源调整）。
+- 测试：未执行（无需用例：仅权限声明与文案资源改动）。
+- 页面：未运行应用。
+
+## 2026-12-18 12:13:36 补建架构检查脚本
+
+修改文件
+- `scripts/check-arch.js` 新增，提供 R1–R6 架构扫描，支持 `entry`、`features/*`、`modules/*` 布局及 `arch-ignore`。
+- `docs/task-log.md` 修改，记录脚本自测与真实工程扫描结果。
+
+变动内容
+- 改了什么：补建纯 Node 架构检查脚本；覆盖废弃路由、any/unknown、V1 装饰器、字面色值、业务模块互引及页面注册检查。
+- 为什么改：按项目 §9 补齐缺失门禁，避免之后无法执行架构检查。
+
+验证方式
+- 自测：临时干净工程退出 0；含 R1–R6 违规样例退出 1；无模块工程退出 2，均符合预期。
+- 架构：`node scripts/check-arch.js` 退出 1。现有 `entry/src/main/ets/pages/Index.ets` 第 2 行 `@Component`、第 4 行 `@State` 命中 R3；未修改业务页面。
+- 构建 / Hypium 测试：未执行（本任务新增 Node 检查脚本，无需构建或新增业务用例）。
+
+## 2026-12-18 12:17:31 修复页面 V1 装饰器
+
+修改文件
+- `entry/src/main/ets/pages/Index.ets` 修改，将 `@Component` / `@State` 迁移为 `@ComponentV2` / `@Local`，保留点击状态行为。
+- `docs/INDEX.md` 修改，更新索引时间。
+- `docs/task-log.md` 修改，追加本次修复记录。
+
+变动内容
+- 改了什么：修复架构扫描发现的两处 R3 V1 装饰器违规。
+- 为什么改：统一页面状态管理到 V2。
+
+验证方式
+- 架构：`node scripts/check-arch.js`，退出 0；扫描 1 个模块。
+- 测试：未执行（无对应页面状态用例；本次仅替换等价状态装饰器）。
+- 构建：未执行（当前环境未发现 `hvigorw`）。
