@@ -83,3 +83,26 @@
 - 架构：`node scripts/check-arch.js`，退出 0；扫描 1 个模块。
 - 测试：未执行（无对应页面状态用例；本次仅替换等价状态装饰器）。
 - 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功（Hvigor 6.26.8；33/33 tasks）；因未配置 signingConfigs，HAP 未签名。
+
+## 2026-12-18 13:18:33 实现本地演示比价首页
+
+修改文件
+- `entry/src/main/ets/pages/Index.ets` 修改，提供搜索入口、演示报价列表与未知词提示。
+- `entry/src/main/ets/viewmodel/SearchViewModel.ets` 新增，维护搜索状态并返回三类本地样例商品的四平台模拟报价，按价格升序排列。
+- `entry/src/test/SearchViewModel.test.ets` 新增，覆盖搜索词修整、报价排序、未知关键词及样例选择。
+- `entry/src/test/List.test.ets` 修改，将 SearchViewModel 用例注册到测试入口。
+- `entry/src/main/resources/base/element/color.json` 修改，新增首页语义色彩资源。
+- `entry/src/main/resources/base/element/float.json` 修改，新增字体、间距、圆角和控件尺寸资源。
+- `entry/src/main/resources/base/element/string.json` 修改，新增首页、搜索与演示说明文案。
+- `docs/INDEX.md` 修改，登记比价搜索首页与本地演示数据。
+- `docs/task-log.md` 修改，追加本次实现记录。
+
+变动内容
+- 改了什么：首页可搜索蓝牙耳机、充电宝、咖啡并展示京东、淘宝、拼多多、抖音商城的模拟报价；其他关键词显示当前演示样例说明。界面明确注明数据非实时。
+- 为什么改：先提供可演示的比价交互模型；当前工程没有平台授权 API 或后端接口文档，不能声称获取实时商品价格。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（26 executed，7 up-to-date）。
+- 测试：`hvigorw test -p module=entry -p coverage=false --no-daemon` 编译测试代码后停在 `Darwin` 阶段，等待约 70 秒后中止；Hypium 未生成 `Tests run / Failure / Error / Pass / Ignore` 报告，因此结果未执行确认，不能记为通过。新增 3 个用例：搜索修整与价格升序、未知关键词空结果、选择咖啡样例。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；资源 JSON 解析通过；`git diff --check` 无输出。
+- 页面：未在设备运行；待验证样例搜索、价格升序展示及非样例词空态。

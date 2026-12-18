@@ -3,6 +3,46 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "testmd_page_background",
+      "value": "#F5F6FA"
+    },
+    {
+      "name": "testmd_surface",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "testmd_text_primary",
+      "value": "#202536"
+    },
+    {
+      "name": "testmd_text_secondary",
+      "value": "#737B8C"
+    },
+    {
+      "name": "testmd_text_tertiary",
+      "value": "#9AA1AE"
+    },
+    {
+      "name": "testmd_accent",
+      "value": "#5147D9"
+    },
+    {
+      "name": "testmd_accent_soft",
+      "value": "#ECEBFF"
+    },
+    {
+      "name": "testmd_price",
+      "value": "#E34D59"
+    },
+    {
+      "name": "testmd_warning_text",
+      "value": "#805B17"
+    },
+    {
+      "name": "testmd_warning_soft",
+      "value": "#FFF5DC"
     }
   ]
 }

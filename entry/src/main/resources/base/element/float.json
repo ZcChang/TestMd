@@ -3,6 +3,66 @@
     {
       "name": "page_text_font_size",
       "value": "50fp"
+    },
+    {
+      "name": "testmd_font_hero",
+      "value": "28fp"
+    },
+    {
+      "name": "testmd_font_title",
+      "value": "20fp"
+    },
+    {
+      "name": "testmd_font_body",
+      "value": "16fp"
+    },
+    {
+      "name": "testmd_font_price",
+      "value": "20fp"
+    },
+    {
+      "name": "testmd_font_small",
+      "value": "13fp"
+    },
+    {
+      "name": "testmd_space_xs",
+      "value": "4vp"
+    },
+    {
+      "name": "testmd_space_s",
+      "value": "8vp"
+    },
+    {
+      "name": "testmd_space_m",
+      "value": "12vp"
+    },
+    {
+      "name": "testmd_space_l",
+      "value": "16vp"
+    },
+    {
+      "name": "testmd_space_xl",
+      "value": "24vp"
+    },
+    {
+      "name": "testmd_radius_s",
+      "value": "8vp"
+    },
+    {
+      "name": "testmd_radius_m",
+      "value": "12vp"
+    },
+    {
+      "name": "testmd_radius_round",
+      "value": "999vp"
+    },
+    {
+      "name": "testmd_input_height",
+      "value": "52vp"
+    },
+    {
+      "name": "testmd_button_width",
+      "value": "76vp"
     }
   ]
 }
