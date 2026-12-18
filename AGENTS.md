@@ -1,4 +1,4 @@
-# AGENTS.md — TestMd（配置显示名）HarmonyOS 工程规范
+# AGENTS.md — 轻记账 HarmonyOS 工程规范
 
 > AI 编码工具（Codex / DevEco 内助手等）启动时读取的项目约束。每条都应可执行、可检查。
 > 带 `<...>` 的是必填占位，禁止照抄示例值。
@@ -11,9 +11,9 @@
 
 | 属性 | 值 |
 |---|---|
-| 产品名 | `TestMd`（`AppScope/resources/base/element/string.json` 的 `app_name` 配置值；正式产品名待确认） |
-| 平台 | HarmonyOS，Stage 模型，ArkTS + ArkUI（`build-profile.json5`） |
-| 包名 bundleName | `com.chang.testmd`（`AppScope/app.json5` 配置值；正式包名 / AGC 应用待确认） |
+| 产品名 | 轻记账（应用资源使用 `testmd_brand`；正式名称经用户确认） |
+| 平台 | HarmonyOS，Stage 模型，ArkTS + ArkUI（`runtimeOS` 配置为 `HarmonyOS`） |
+| 包名 bundleName | `com.chang.testmd`（工程配置值，经用户确认为正式包名） |
 | 架构 | MVVM；模块策略见 §3 |
 | 状态管理 | 统一 V2（`@ComponentV2` / `@ObservedV2` / `@Trace` / `@Local` / `@Param` / `@Event`） |
 | 路由 | Navigation + NavPathStack |
@@ -24,16 +24,16 @@
 | 任务日志 | `docs/task-log.md` |
 | 任务拆解 | `docs/tasks/<任务标识>.md`（复杂任务才建） |
 | 架构门禁 | `node scripts/check-arch.js` |
-| 最近校准 | `2026-12-18 11:56:37`（UTC+8；正式产品名、包名、AGC 等仍待确认） |
-| 信息来源 | 工程配置只读扫描；产品与包名为配置值，正式信息、AGC 与后端文档待用户确认 |
+| 最近校准 | `2026-12-18 15:41:32`（UTC+8） |
+| 信息来源 | 工程配置只读扫描 + 用户确认；产品名、正式包名、单模块策略和后端状态已确认 |
 
-版本基线（配置扫描 / 本机命令）：
+版本基线（配置扫描；本机工具版本待用户在 DevEco 环境确认）：
 
-- DevEco Studio：待本机确认；compileSdk：配置未提供；targetSdk：`26.0.0`；compatibleSdk：`6.1.1(24)`；runtimeOS：`HarmonyOS`（`build-profile.json5`）
-- hvigor：`hvigorw` 不在当前 PATH；ohpm：`ohpm` 不在当前 PATH；Node：`v24.21.0`；hdc：不在当前 PATH（本机命令检查，2026-12-18）
-- 应用版本：`versionCode=1000000`、`versionName=1.0.0`；当前产品为 `default`，仅 `entry` 模块；签名配置列表为空（`build-profile.json5`）
+- DevEco Studio：`<待确认>`；compileSdk：配置未提供；targetSdk：`26.0.0`；compatibleSdk：`6.1.1 (API 24)`；runtimeOS：`HarmonyOS`
+- hvigor：`hvigorw --version` = `<待确认>`；ohpm：`ohpm -v` = `<待确认>`；Node：`v24.21.0`（既有本机校准记录，2026-12-18）
+- 应用版本：`versionCode=1000000`、`versionName=1.0.0`；产品 `default`；仅 `entry` 模块。签名配置存在；敏感内容不记录。
 
-后端约定：接口路径、鉴权字段、错误码以正式接口文档为准；若沿用既有后端，也必须以接口文档或 `commons/api` 定义为唯一来源，禁止从旧端代码或聊天描述猜测。
+后端状态：认证仓库已实现 HTTP 注册 / 登录及本地会话保存；用户确认当前无正式后端接口文档。现有端点与字段仅见源码及历史任务记录，不能视为权威接口定义；新增或调整接口前须取得正式文档 / DTO 确认。账本仓库仍为本地 ArkData。
 
 ---
 
@@ -82,7 +82,9 @@ local.properties
 
 ## 3. 目录与模块策略
 
-当前工程为单 HAR（仅 `entry`），尚未建立 `view/`、`viewmodel/`、`model/` 等分层目录；实际入口代码位于 `entry/src/main/ets/pages/`、`entryability/`、`entrybackupability/`。当前注册页面为 `pages/Index`；`commons/`、`scripts/`、`docs/` 尚不存在。按需遵循以下目标结构，不预建空目录：
+当前布局：单 `entry` 模块（用户确认暂时保持），包内按 MVVM 分层；现有 `pages/`、`view/`、`viewmodel/`、`model/`，包含 `pages/Index.ets`、登录 / 个人中心视图、认证 / 记账 ViewModel 及本地数据仓库。测试位于 `entry/src/test/` 与 `entry/src/ohosTest/`。当前未建立 `commons/`、`features/` 或 `modules/`；脚本位于 `scripts/`，文档位于 `docs/`。
+
+后续新增仍遵循以下起步结构：
 
 ```
 entry/src/main/ets/
@@ -94,6 +96,8 @@ commons/       仅在出现第二个复用方时建立：net / api / storage / t
 docs/          INDEX.md、task-log.md、tasks/
 scripts/       check-arch.js 等工程脚本
 ```
+
+规范路由为 Navigation + NavPathStack；截至本次校准，源码未检出其用法，属于已确认的规范 / 实现漂移，暂不擅自修改业务代码。认证代码已有 HTTP 请求，但正式接口文档缺失，字段契约待核对。
 
 拆分多 HAR 的触发条件（满足其一再拆，目录用 `features/<name>/`，规则不变）：
 
@@ -107,30 +111,41 @@ scripts/       check-arch.js 等工程脚本
 
 ## 4. 全局索引 `docs/INDEX.md`
 
-定位页面、ViewModel、Repository、路由先查索引，不全仓库 Glob。新增 / 删除 / 重命名入口符号时，在同一次响应内更新；`docs/INDEX.md` 或 `docs/` 缺失时按 §12 自动创建。只登记模块、页面、ViewModel、Repository、路由，不登记子组件与工具函数。
+定位页面、ViewModel、Repository、路由先查索引，不全仓库 Glob。INDEX 是**累计登记表**，不是“本次改动清单”：首次创建或执行 `校准项目信息` 时必须全量扫描并登记已有入口；之后新增追加行，修改更新原行，删除 / 废弃 / 改名也保留行并标记生命周期。`docs/INDEX.md` 或 `docs/` 缺失时按 §12 自动创建。只登记模块、页面、ViewModel、Repository、路由，不登记子组件与工具函数。
 
 ```
 # <产品名> · 全局索引
 
 更新时间：YYYY-MM-DD HH:mm:ss
 
-## 模块
-| 模块 | 路径 | 职责 | 状态 |
-|---|---|---|---|
-| <模块名> | <相对路径> | <一句话职责> | ⬜ 待建 |
+> 已删除、废弃、改名的条目不物理删除；通过状态和备注保留追溯关系。详细改动过程见 `task-log.md`。
 
-## 页面
-| 页面 | 路由名 | 文件 | ViewModel | 状态 |
-|---|---|---|---|---|
-| <页面名> | <路由名> | <相对路径> | <XxxViewModel> | ⬜ 待建 |
+## 模块
+| 模块 | 路径 | 职责 | 状态 | 首次记录 | 最近变更 | 备注 |
+|---|---|---|---|---|---|---|
+| <模块名> | <相对路径> | <一句话职责> | ⬜ 待建 | YYYY-MM-DD HH:mm:ss | YYYY-MM-DD HH:mm:ss | - |
+
+## 页面与路由
+| 页面 | 路由名 | 文件 | ViewModel | 状态 | 首次记录 | 最近变更 | 备注 |
+|---|---|---|---|---|---|---|---|
+| <页面名> | <路由名> | <相对路径> | <XxxViewModel> | ⬜ 待建 | YYYY-MM-DD HH:mm:ss | YYYY-MM-DD HH:mm:ss | - |
 
 ## 数据
-| 仓库 / 接口 | 所在模块 | 对应后端域 | 状态 |
-|---|---|---|---|
-| <XxxRepository> | <模块名> | <业务域> | ⬜ 待建 |
+| 仓库 / 接口 | 所在模块 | 对应后端域 | 状态 | 首次记录 | 最近变更 | 备注 |
+|---|---|---|---|---|---|---|---|
+| <XxxRepository> | <模块名> | <业务域> | ⬜ 待建 | YYYY-MM-DD HH:mm:ss | YYYY-MM-DD HH:mm:ss | - |
 ```
 
-状态：`⬜ 待建`、`🟡 进行中`、`✅ 完成`、`⛔ 弃用`。索引是当前快照（可改删行）；task-log 是历史（只追加）。提交前对照 `main_pages.json` 检查页面注册与索引一致。
+状态：`⬜ 待建`、`🟡 进行中`、`✅ 完成`、`⛔ 已废弃`、`🗑️ 已删除`、`🔁 已改名/迁移`。
+
+更新规则：
+
+- 新增入口：追加新行，`首次记录` 与 `最近变更` 均填任务完成时间。
+- 修改路径、路由、ViewModel 绑定或职责：更新原行并刷新 `最近变更`；旧值写入备注，格式如 `曾用路径：<旧路径>；详见 task-log YYYY-MM-DD HH:mm:ss`。
+- 改名或迁移：优先更新同一行并置 `🔁 已改名/迁移`，在备注记录新名称 / 新路径与替代关系；只有无法判断新旧条目是同一实体时，才保留两行并互相注明。
+- 删除或废弃：不删行，改为 `🗑️ 已删除` 或 `⛔ 已废弃`，在备注填写日期、原因和替代入口（如有）。
+- INDEX 保存“当前生命周期与追溯指针”，不复制每次代码 diff；完整过程、原因和验证结果仍按 §10 追加到 task-log。
+- 提交前对照 `main_pages.json` 检查页面注册与 INDEX：已注册页面不能缺少有效行，标记删除的页面不应仍在 `main_pages.json` 中。
 
 ---
 
@@ -338,7 +353,7 @@ ViewModel 测试用手写 Fake 实现 Repository 接口、记录入参，直接 
 | 路径 | 何时创建 | 初始内容 |
 |---|---|---|
 | `docs/` | 首次需要写索引、日志或拆解表时 | 目录 |
-| `docs/INDEX.md` | 首次新增 / 修改 / 删除页面、ViewModel、Repository、路由、模块时 | 按 §4 的三张表创建，未确定项用 `-` 或 `⬜ 待建` |
+| `docs/INDEX.md` | 首次新增 / 修改 / 删除页面、ViewModel、Repository、路由、模块时；或执行 `校准项目信息` 时 | 按 §4 的三张表创建，并全量登记扫描到的模块、页面、路由与数据入口；未确定项用 `-` 或 `⬜ 待建` |
 | `docs/task-log.md` | 首次产生文件变更并需要记录时 | 一级标题 `# 任务日志` 加空行，然后按 §10 追加 |
 | `docs/tasks/` | 首次处理复杂任务拆解时 | 目录；可放一个简短 README 说明用途 |
 | `docs/tasks/<任务标识>.md` | 复杂任务确认需要拆解时 | 按 §11 模板创建，任务标识用小写英文、数字和短横线 |
@@ -363,7 +378,7 @@ ViewModel 测试用手写 Fake 实现 Repository 接口、记录入参，直接 
 2. **提取事实**：按下表读取，配置不存在或字段无法解析时标记 `<待确认>`，禁止根据包名、目录名或旧项目经验猜测。
 3. **敏感信息隔离**：不读取、不输出、不写入签名密码、密钥、证书内容、`local.properties` 中的本机路径或任何 token；只记录“签名配置是否存在”。
 4. **一次性确认**：把检测结果和阻塞问题合并询问，例如正式包名 / AGC、后端接口文档、模块拆分方式；用户未回答的内容保留占位。
-5. **最小范围修改**：只更新 `AGENTS.md` 的标题、§0 项目信息、§3 实际模块布局说明，以及缺失的 `docs/INDEX.md` 模块初始行；不重写其他章节的团队规则。
+5. **最小范围修改**：只更新 `AGENTS.md` 的标题、§0 项目信息、§3 实际模块布局说明；若 `docs/INDEX.md` 缺失，按 §4 全量初始化模块、页面与数据入口，若已存在则只补充缺失行并标记与代码不一致的条目，不删除历史行、不重写整张表；不重写其他章节的团队规则。
 6. **记录与交付**：按 §10 追加 task-log，标题为 `校准 AGENTS 项目信息`；交付清单列出修改字段、待确认项和需要用户在本机执行的版本命令。
 
 ### 13.2 检测来源
@@ -390,4 +405,4 @@ DevEco Studio 版本、本机 Node / hdc / 设备状态无法从仓库可靠获�
 - 对比当前 `AGENTS.md` 与扫描结果，只更新发生变化且属于事实字段的内容，并列出“旧值 → 新值 → 来源”。
 - 若实际代码与规范冲突（例如仍存在 V1 装饰器、废弃 router、模块互相依赖、测试入口未注册），不擅自放宽规范，也不在校准流程中批量改业务代码；输出漂移清单，由用户决定先修代码还是调整规则。
 - 用户自定义的规则、注释和历史记录必须保留；无法安全局部替换时，先给出差异，不整体覆盖 `AGENTS.md`。
-- 校准完成的标准是：§0 无未说明来源的占位、模块布局与仓库一致、`docs/INDEX.md` 和 `docs/task-log.md` 已按 §12 存在、待用户确认项已明确列出。
+- 校准完成的标准是：§0 无未说明来源的占位、模块布局与仓库一致、`docs/INDEX.md` 和 `docs/task-log.md` 已按 §12 存在；INDEX 已全量核对现有入口且保留删除 / 改名历史行；待用户确认项已明确列出。

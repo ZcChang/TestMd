@@ -37,12 +37,12 @@
       "value": "#E34D59"
     },
     {
-      "name": "testmd_warning_text",
-      "value": "#805B17"
+      "name": "testmd_divider",
+      "value": "#E5E7EE"
     },
     {
-      "name": "testmd_warning_soft",
-      "value": "#FFF5DC"
+      "name": "testmd_danger",
+      "value": "#D94B56"
     }
   ]
 }

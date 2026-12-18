@@ -106,3 +106,132 @@
 - 测试：`hvigorw test -p module=entry -p coverage=false --no-daemon` 编译测试代码后停在 `Darwin` 阶段，等待约 70 秒后中止；Hypium 未生成 `Tests run / Failure / Error / Pass / Ignore` 报告，因此结果未执行确认，不能记为通过。新增 3 个用例：搜索修整与价格升序、未知关键词空结果、选择咖啡样例。
 - 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；资源 JSON 解析通过；`git diff --check` 无输出。
 - 页面：未在设备运行；待验证样例搜索、价格升序展示及非样例词空态。
+
+## 2026-12-18 14:13:16 将比价原型改为本地对话记账
+
+修改文件
+- `entry/src/main/ets/pages/Index.ets` 修改，以聊天形式接收消费描述并显示今日支出。
+- `entry/src/main/ets/viewmodel/SearchViewModel.ets` 删除，移除比价演示状态。
+- `entry/src/main/ets/viewmodel/ExpenseChatViewModel.ets` 新增，协调解析、保存、确认回复和历史恢复。
+- `entry/src/main/ets/model/ExpenseRecord.ets` 新增，定义草稿、持久化记录和聊天消息。
+- `entry/src/main/ets/model/ExpenseParser.ets` 新增，解析金额、事项、分类及今天 / 昨天日期。
+- `entry/src/main/ets/model/ExpenseRepository.ets` 新增，使用加密 ArkData RDB 保存和读取账目。
+- `entry/src/test/SearchViewModel.test.ets` 删除；`entry/src/test/ExpenseChatViewModel.test.ets` 新增并由 `entry/src/test/List.test.ets` 注册；`entry/src/test/LocalUnit.test.ets` 新增解析用例。
+- `entry/src/main/resources/base/element/color.json`、`entry/src/main/resources/base/element/float.json`、`entry/src/main/resources/base/element/string.json` 修改，提供记账对话所需语义资源。
+- `entry/src/main/module.json5` 修改，移除不再需要的互联网权限。
+- `docs/INDEX.md` 修改登记新页面与本地账本；`docs/tasks/local-expense-ledger.md` 新增任务拆解表；`docs/task-log.md` 追加本次记录。
+
+变动内容
+- 改了什么：用户可发送“今天午饭吃了牛肉面，花了 28 元”，应用提取事项、金额、分类与日期，存到本机加密关系数据库，并回复识别结果；打开应用时恢复最近 100 条记录并计算今日支出。未知金额只提示补充，不写入账本。
+- 为什么改：按需求将应用从比价演示转成离线优先的自然语言对话记账原型。当前文本解析完全本地运行，不调用 AI 或网络服务。
+- 任务拆解：`docs/tasks/local-expense-ledger.md`。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（19 executed，14 up-to-date）；ArkTS 编译器提示 ArkData 调用可能抛异常，调用端已捕获。
+- 测试：新增 4 个行为用例（提取消费事项 / 金额 / 分类及昨天日期；无金额不解析；Fake Repository 保存并更新今日合计；无金额消息不落库）。`hvigorw test -p module=entry -p coverage=false --no-daemon` 编译单测后停在 `Darwin`，等待 40 秒后中止，未得到 Hypium 统计；`hvigorw onDeviceTest -p module=entry -p coverage=false --no-daemon` 在设备连接阶段报 `Connect server failed`，未执行用例。设备状态按 §8.2 记为无可用测试设备。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；资源 JSON 解析与 `git diff --check` 通过。
+- 页面：待设备验证 ArkData 首次建库、重启恢复与聊天交互。
+
+## 2026-12-18 14:59:47 增加记账与我的双模块
+
+修改文件
+- `entry/src/main/ets/pages/Index.ets` 修改，加入“记账 / 我的”底部模块切换。
+- `entry/src/main/ets/view/MyPage.ets` 新增，展示用户资料、等级、设置、清理缓存和退出登录入口。
+- `entry/src/main/ets/viewmodel/MyViewModel.ets` 新增，提供本地演示昵称、头像标识和等级。
+- `entry/src/main/ets/viewmodel/ExpenseChatViewModel.ets` 修改，清理当前内存中的聊天展示缓存而保留账目。
+- `entry/src/test/ExpenseChatViewModel.test.ets` 修改，新增清理展示缓存后本地账目仍保留的用例。
+- `entry/src/main/resources/base/element/color.json`、`entry/src/main/resources/base/element/float.json`、`entry/src/main/resources/base/element/string.json` 修改，新增个人中心及确认弹窗资源。
+- `docs/INDEX.md` 修改，更新首页 ViewModel 索引；`docs/tasks/my-account-module.md` 新增拆解表；`docs/task-log.md` 追加本记录。
+
+变动内容
+- 改了什么：应用底部可切换“记账”和“我的”。个人中心展示本地演示头像标识、昵称与 Lv.1 等级，并提供设置页、清理临时对话展示缓存和退出登录入口；清理后对话区为空，数据库账目与今日合计保留。
+- 为什么改：按需求将应用组织为对话主模块与个人中心模块。
+- 行为边界：清理缓存不会删除加密账本；退出登录入口说明当前版本未接入账号会话，因此不会伪造退出操作。资料与等级目前为本地演示值，尚未连接用户服务。
+- 任务拆解：`docs/tasks/my-account-module.md`。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（18 executed，15 up-to-date）；ArkTS 提示 ArkData / 对话框 Promise 可能抛异常。
+- 测试：新增 1 个用例 `clears chat presentation without deleting expense records`；`hvigorw test -p module=entry -p coverage=false --no-daemon` 已编译测试代码，但停在 `Darwin` 阶段约 40 秒后中止，未得到 Hypium 统计，不能认定通过；on-device 用例未运行（无可用设备）。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；三份资源 JSON 解析通过；`git diff --check` 无输出。
+- 页面：未在设备运行；待验证双模块切换、设置页、清缓存后账目仍保留及退出提示。
+
+## 2026-12-18 15:32:06 增加本地登录注册并调整底部导航
+
+修改文件
+- `entry/src/main/ets/model/AuthRepository.ets` 新增，使用加密 ArkData 数据库保存本地账户、PBKDF2 密码派生值及持久化登录会话。
+- `entry/src/main/ets/viewmodel/AuthViewModel.ets` 新增，处理启动会话恢复、登录注册校验、错误状态与退出登录。
+- `entry/src/main/ets/view/AuthPage.ets` 新增，提供登录与注册表单切换。
+- `entry/src/main/ets/pages/Index.ets` 修改，启动时检查登录状态并控制进入首页；底部导航调整为全宽白底、图标与标签、顶部细分割线。
+- `entry/src/main/ets/view/MyPage.ets` 修改，退出登录确认后清除本地会话。
+- `entry/src/main/resources/base/element/float.json`、`entry/src/main/resources/base/element/string.json` 修改，增加认证文案与导航尺寸资源。
+- `entry/src/test/AuthViewModel.test.ets` 新增，覆盖会话恢复、注册及错误凭据拒绝；`entry/src/test/List.test.ets` 修改并注册用例。
+- `docs/INDEX.md` 修改，登记认证 ViewModel 与本地认证仓库；`docs/tasks/local-auth-pages.md` 新增任务拆解表；`docs/task-log.md` 追加本记录。
+
+变动内容
+- 改了什么：首次启动进入登录页；已有本地会话直接进入记账首页；未注册用户可切换注册，成功后持久化会话；“我的”模块退出登录后，下次启动重新要求登录。账户库启用 S4 加密，密码以随机盐 + PBKDF2 派生值保存，不存明文密码。
+- 为什么改：按需求加入启动登录检测、登录和注册，并根据参考图优化底部双模块导航。
+- 行为边界：当前为单设备本地演示认证，不连接账号服务器；不能跨设备同步或验证邮箱所有权，正式上线应接入受信任的服务端认证。SDK 提示 CryptoFramework 的随机数 / KDF 系统能力不一定适用于所有设备，需真机确认。
+- 任务拆解：`docs/tasks/local-auth-pages.md`。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（20 executed，13 up-to-date）；ArkTS 对 ArkData / CryptoFramework 调用提示可能抛异常，CryptoFramework 随机数及 KDF 提示设备能力不全。
+- 测试：新增 3 个用例 `restores the saved sign-in session on startup`、`registers and signs in a local account`、`rejects invalid credentials without signing in`；`hvigorw test -p module=entry -p coverage=false --no-daemon` 完成测试编译后停在 `Darwin` 阶段约 40 秒，中止时未生成 Hypium 统计，因此未执行确认、不得记为通过。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；资源 JSON 解析通过；`git diff --check` 无输出。
+- 页面：未在设备运行；待验证首次注册、重启恢复会话、错误密码反馈、退出后重新登录和底部导航视觉。
+
+## 2026-12-18 15:39:06 接入服务端注册与登录
+
+修改文件
+- `entry/src/main/ets/model/AuthRepository.ets` 修改，使用 HTTP POST 接入注册和登录端点，并在加密 ArkData 数据库保存 JWT 会话。
+- `entry/src/main/ets/viewmodel/AuthViewModel.ets` 修改，增加必填用户名、邮箱校验、认证请求状态与成功 / 错误反馈。
+- `entry/src/main/ets/view/AuthPage.ets` 修改，注册时展示必填用户名和邮箱字段，登录时使用用户名或邮箱。
+- `entry/src/main/module.json5` 修改，声明 `ohos.permission.INTERNET`。
+- `entry/src/main/resources/base/element/string.json` 修改，增加认证表单标签并更新服务端账户文案。
+- `entry/src/test/AuthViewModel.test.ets` 修改，覆盖邮箱必填及认证状态；`entry/src/test/List.test.ets` 保持注册该测试入口。
+- `docs/INDEX.md` 修改，更新认证仓库索引。
+
+变动内容
+- 改了什么：注册向 `/api/auth/register` 发送 `username`、`email`、`password`；登录向 `/api/auth/login` 发送 `usernameOrEmail`、`password`。成功后保存服务端 JWT，注册响应未含 token 时提示用户转去登录；退出登录清除本机会话。
+- 为什么改：将原本只在本机校验的登录注册流程接入用户提供的服务端接口；注册邮箱为必填项。
+- 接口约定：登录字段 `usernameOrEmail` 及响应字段 `success/message/token` 按当前对话提供的信息推定，需与服务端 DTO / 实际响应核对；如字段不同需同步调整。
+- 安全边界：当前按用户确认使用 HTTP，密码与 token 会以明文经过网络链路；仅可用于测试账号，正式使用前应改为 HTTPS。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（27 executed，6 up-to-date）；ArkTS 输出 ArkData 调用可能抛异常的既有 / 同类警告。
+- 架构：`node scripts/check-arch.js` 退出 0，扫描 1 个模块；`git diff --check` 无输出。
+- 测试：`hvigorw test -p module=entry -p coverage=false --no-daemon` 编译测试代码后停在 `Darwin` 阶段，等待约 45 秒后中断；Hypium 未产生 `Tests run / Failure / Error / Pass / Ignore`，因此未执行确认。新增用例：`requires email during registration`；更新用例：`registers and signs in an account with required email`。
+- 页面：未连接设备验证；待在设备上确认服务端实际字段 / 响应、注册成功及错误提示、登录后进入首页、重启恢复会话与退出登录。
+
+## 2026-12-18 15:41:32 校准 AGENTS 项目信息
+
+修改文件
+- `AGENTS.md` 修改，确认产品名“轻记账”、正式包名 `com.chang.testmd`、当前单 `entry` 模块策略及后端现状；回填已从工程配置确认的 SDK / 应用版本信息，保留无法由仓库确认的本机版本占位，并记录路由规范与源码现状漂移。
+- `docs/INDEX.md` 修改，按累计索引格式登记现有模块、页面与数据入口；更新认证仓库名称 / 生命周期，并记录路由及接口文档现状。
+- `docs/task-log.md` 修改，追加本次校准记录。
+
+变动内容
+- 改了什么：按只读扫描及用户确认校准 §0、§3 与全局索引；确认单模块暂时维持，用户确认没有正式后端接口文档。扫描发现认证代码已实现 HTTP 注册 / 登录，接口契约缺乏权威来源；不在校准任务中改业务代码。AGC 上架计划暂未确认。
+- 为什么改：用户请求“校准项目”，并确认产品名、包名、模块策略、后端文档状态及路由漂移处理。
+- 保留项：DevEco Studio、hvigor、ohpm、Node 版本需用户在本机执行 `hvigorw --version`、`ohpm -v`、`node -v` 后回填；compileSdk 配置未提供。签名配置只记录存在性，不读取或记录签名敏感信息。
+
+验证方式
+- 构建：未执行；本任务按 §13 只读扫描校准，不构建。
+- 测试：未执行；本任务按 §13 只读扫描校准，不运行测试。
+- 页面：未验证；本次未修改业务源码。
+- 架构：未运行；本任务按 §13 不执行代码门禁；已记录 Navigation / NavPathStack 规范与当前源码不一致，待另行决定是否修复。
+
+## 2026-12-18 15:51:04 持久化登录接口完整响应
+
+修改文件
+- `entry/src/main/ets/model/AuthRepository.ets` 修改，登录成功时将原始响应 JSON 与 JWT、账号标识一起保存至加密 ArkData 数据库；退出登录时同步清除响应缓存。
+- `entry/src/test/AuthViewModel.test.ets` 修改，Fake 认证结果补齐响应 JSON 字段。
+- `docs/task-log.md` 追加本记录。
+
+变动内容
+- 改了什么：新增 `remote_auth_payload` 持久化表保存服务端完整响应 JSON，避免仅保留 token 丢失其它服务端返回字段；认证会话仍保存在 S4 加密数据库。
+- 为什么改：按用户补充要求，在登录成功后将接口返回数据保存到本地。
+
+验证方式
+- 构建：`DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` 成功，33 tasks（17 executed，16 up-to-date）。
+- 测试：`hvigorw test -p module=entry -p coverage=false --no-daemon` 的 `UnitTestArkTS` 编译完成，Runner 停在 `Darwin` 阶段约 40 秒后中断；Hypium 未产生统计，未执行确认。
+- 页面：未运行设备验证；登录响应持久化路径经构建确认，数据库读写行为仍待真机联调。

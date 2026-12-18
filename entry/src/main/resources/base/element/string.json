@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "本地对话记账应用"
     },
     {
       "name": "EntryAbility_desc",
@@ -14,67 +14,203 @@
     },
     {
       "name": "testmd_brand",
-      "value": "比价小站"
+      "value": "轻记账"
     },
     {
-      "name": "testmd_demo_badge",
-      "value": "演示版"
+      "name": "testmd_chat_subtitle",
+      "value": "对话记账 · 数据保存在本机"
     },
     {
-      "name": "testmd_home_title",
-      "value": "好物比一比"
+      "name": "testmd_today_spent",
+      "value": "今日支出"
     },
     {
-      "name": "testmd_home_subtitle",
-      "value": "搜一个商品，看看不同平台的示例价格"
+      "name": "testmd_expense_placeholder",
+      "value": "说说你花了什么、多少钱…"
     },
     {
-      "name": "testmd_result_heading",
-      "value": "平台报价"
+      "name": "testmd_send_button",
+      "value": "发送"
     },
     {
-      "name": "testmd_search_placeholder",
-      "value": "输入商品名称，例如：蓝牙耳机"
+      "name": "testmd_expense_sample_food",
+      "value": "午饭 28 元"
     },
     {
-      "name": "testmd_search_button",
-      "value": "比一比"
+      "name": "testmd_expense_sample_transit",
+      "value": "打车 35 元"
     },
     {
-      "name": "testmd_try_search",
-      "value": "试试搜索"
+      "name": "testmd_tab_ledger",
+      "value": "记账"
     },
     {
-      "name": "testmd_sample_headphones",
-      "value": "蓝牙耳机"
+      "name": "testmd_tab_my",
+      "value": "我的"
     },
     {
-      "name": "testmd_sample_powerbank",
-      "value": "充电宝"
+      "name": "testmd_my_title",
+      "value": "我的"
     },
     {
-      "name": "testmd_sample_coffee",
-      "value": "咖啡"
+      "name": "testmd_local_profile",
+      "value": "本地演示账号"
     },
     {
-      "name": "testmd_demo_notice",
-      "value": "以下均为界面演示数据，不代表平台实时售价或真实商品"
+      "name": "testmd_profile_edit_hint",
+      "value": "演示资料"
     },
     {
-      "name": "testmd_lowest_price",
-      "value": "同一搜索词的示例报价 · 价格仅用于演示"
+      "name": "testmd_user_level",
+      "value": "用户等级"
     },
     {
-      "name": "testmd_demo_footer",
-      "value": "演示数据不含优惠券、运费及会员价"
+      "name": "testmd_profile_level_label",
+      "value": "Lv.1"
     },
     {
-      "name": "testmd_empty_title",
-      "value": "暂时没有这个样例"
+      "name": "testmd_profile_level_name",
+      "value": "记账新手"
     },
     {
-      "name": "testmd_empty_hint",
-      "value": "当前演示收录了蓝牙耳机、充电宝和咖啡"
+      "name": "testmd_level_demo",
+      "value": "演示等级"
+    },
+    {
+      "name": "testmd_settings_title",
+      "value": "设置"
+    },
+    {
+      "name": "testmd_settings_hint",
+      "value": "偏好与安全"
+    },
+    {
+      "name": "testmd_clear_cache",
+      "value": "清理缓存"
+    },
+    {
+      "name": "testmd_cache_hint",
+      "value": "只清理临时对话"
+    },
+    {
+      "name": "testmd_logout",
+      "value": "退出登录"
+    },
+    {
+      "name": "testmd_logout_hint",
+      "value": "本地演示模式"
+    },
+    {
+      "name": "testmd_data_storage",
+      "value": "账目存储"
+    },
+    {
+      "name": "testmd_local_encrypted",
+      "value": "本机加密保存"
+    },
+    {
+      "name": "testmd_clear_cache_title",
+      "value": "清理临时缓存？"
+    },
+    {
+      "name": "testmd_clear_cache_message",
+      "value": "仅清理本次运行中的对话展示缓存，不会删除已记录的账目。"
+    },
+    {
+      "name": "testmd_cache_cleared_reply",
+      "value": "临时对话展示已清理，本地账目仍然保留。"
+    },
+    {
+      "name": "testmd_logout_title",
+      "value": "退出登录"
+    },
+    {
+      "name": "testmd_logout_message",
+      "value": "退出后下次进入需要重新登录。本机账目会继续保留。"
+    },
+    {
+      "name": "testmd_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "testmd_confirm_clear",
+      "value": "确认清理"
+    },
+    {
+      "name": "testmd_got_it",
+      "value": "知道了"
+    },
+    {
+      "name": "testmd_back",
+      "value": "返回"
+    },
+    {
+      "name": "testmd_confirm_logout",
+      "value": "退出登录"
+    },
+    {
+      "name": "testmd_auth_login_subtitle",
+      "value": "登录后继续记录每一笔日常开销"
+    },
+    {
+      "name": "testmd_auth_register_subtitle",
+      "value": "创建账户，开启你的记账之旅"
+    },
+    {
+      "name": "testmd_auth_identifier",
+      "value": "用户名或邮箱"
+    },
+    {
+      "name": "testmd_auth_username",
+      "value": "用户名（必填）"
+    },
+    {
+      "name": "testmd_auth_email_required",
+      "value": "邮箱（必填）"
+    },
+    {
+      "name": "testmd_auth_password",
+      "value": "密码（至少 8 位）"
+    },
+    {
+      "name": "testmd_auth_login",
+      "value": "登录"
+    },
+    {
+      "name": "testmd_auth_register",
+      "value": "注册"
+    },
+    {
+      "name": "testmd_auth_processing",
+      "value": "请稍候…"
+    },
+    {
+      "name": "testmd_auth_has_account",
+      "value": "已有账户？"
+    },
+    {
+      "name": "testmd_auth_no_account",
+      "value": "还没有账户？"
+    },
+    {
+      "name": "testmd_auth_go_login",
+      "value": "去登录"
+    },
+    {
+      "name": "testmd_auth_go_register",
+      "value": "去注册"
+    },
+    {
+      "name": "testmd_auth_loading",
+      "value": "正在检查登录状态…"
+    },
+    {
+      "name": "testmd_tab_ledger_icon",
+      "value": "▤"
+    },
+    {
+      "name": "testmd_tab_my_icon",
+      "value": "♙"
     }
   ]
 }

@@ -1,7 +1,9 @@
 import localUnitTest from './LocalUnit.test';
-import searchViewModelTest from './SearchViewModel.test';
+import expenseChatViewModelTest from './ExpenseChatViewModel.test';
+import authViewModelTest from './AuthViewModel.test';
 
 export default function testsuite() {
   localUnitTest();
-  searchViewModelTest();
+  expenseChatViewModelTest();
+  authViewModelTest();
 }

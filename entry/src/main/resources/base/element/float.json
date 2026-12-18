@@ -63,6 +63,30 @@
     {
       "name": "testmd_button_width",
       "value": "76vp"
+    },
+    {
+      "name": "testmd_border_width",
+      "value": "1vp"
+    },
+    {
+      "name": "testmd_font_heading",
+      "value": "24fp"
+    },
+    {
+      "name": "testmd_avatar_size",
+      "value": "64vp"
+    },
+    {
+      "name": "testmd_profile_row_height",
+      "value": "52vp"
+    },
+    {
+      "name": "testmd_navigation_height",
+      "value": "64vp"
+    },
+    {
+      "name": "testmd_navigation_bleed",
+      "value": "-16vp"
     }
   ]
 }
